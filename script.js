@@ -83,7 +83,20 @@ async function checkUser(user){state.user=user;const token=await user.getIdToken
 
 // Auth events
 if(!configured){showView('auth-view');showMessage('Konfigurasi Firebase belum diisi. Buka README.md untuk menghubungkan Authentication, Firestore, dan Storage.');}
-else onAuthStateChanged(auth,async user=>{if(!user){state.user=null;state.profile=null;state.admin=false;showView('auth-view');return;}try{await checkUser(user)}catch(e){console.error(e);toast('Gagal memuat data akun. Periksa koneksi dan aturan Firebase.')}});
+else onAuthStateChanged(auth,async user=>{
+  if(!user){
+    state.user=null;
+    state.profile=null;
+    state.admin=false;
+    showView('auth-view');
+    return;
+  }
+  try{
+    await checkUser(user);
+  }catch(e){
+    console.error('LOGIN ERROR:',e);
+    toast('Login gagal: '+(e.code||e.message));
+  }});
 
 document.querySelectorAll('[data-auth]').forEach(b=>b.addEventListener('click',()=>switchAuth(b.dataset.auth)));
 document.querySelectorAll('[data-switch]').forEach(b=>b.addEventListener('click',()=>switchAuth(b.dataset.switch)));
