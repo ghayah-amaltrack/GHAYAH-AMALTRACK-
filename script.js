@@ -105,8 +105,21 @@ $('register-form').addEventListener('submit',async e=>{e.preventDefault();if(!co
 async function googleSignIn(){if(!configured)return;try{await signInWithPopup(auth,googleProvider)}catch(err){showMessage(authError(err))}}
 $('google-login').addEventListener('click',googleSignIn);$('google-register').addEventListener('click',googleSignIn);
 $('admin-login-form').addEventListener('submit',async e=>{e.preventDefault();if(!configured)return;try{const cred=await signInWithEmailAndPassword(auth,$('admin-email').value.trim(),$('admin-password').value);const token=await cred.user.getIdTokenResult(true);if(token.claims.admin!==true){await signOut(auth);showMessage('Akun ini tidak memiliki hak akses admin.')}else{state.admin=true;toast('Login admin berhasil')}}catch(err){showMessage(authError(err))}});
-function authError(e){const map={'auth/invalid-credential':'Email atau password tidak sesuai.','auth/email-already-in-use':'Email sudah terdaftar. Silakan masuk.','auth/weak-password':'Password minimal 8 karakter.','auth/invalid-email':'Format email tidak valid.','auth/popup-closed-by-user':'Jendela Google ditutup sebelum selesai.','auth/network-request-failed':'Koneksi internet bermasalah.'};return map[e.code]||'Tidak dapat memproses akun: '+e.message}
-
+function authError(e){
+  console.error('GOOGLE AUTH ERROR:', e);
+  const map={
+    'auth/invalid-credential':'Email atau password tidak sesuai.',
+    'auth/email-already-in-use':'Email sudah terdaftar. Silakan masuk.',
+    'auth/weak-password':'Password minimal 8 karakter.',
+    'auth/invalid-email':'Format email tidak valid.',
+    'auth/popup-closed-by-user':'Jendela Google ditutup sebelum selesai.',
+    'auth/network-request-failed':'Koneksi internet bermasalah.',
+    'auth/unauthorized-domain':'Domain website belum diizinkan di Firebase.',
+    'auth/popup-blocked':'Popup Google diblokir browser.',
+    'auth/cancelled-popup-request':'Permintaan popup Google dibatalkan.'
+  };
+  return map[e.code]||'Kode error: '+e.code+' | '+e.message;
+}
 // Registration status-specific fields
 $('member-status').addEventListener('change',()=>{const v=$('member-status').value;$('ipm-fields').classList.toggle('hidden',v!=='Kader IPM');$('muh-fields').classList.toggle('hidden',v!=='Warga MUH');$('sek-fields').classList.toggle('hidden',v!=='Warga SEK');updateIpmFields()});
 $('ipm-level').addEventListener('change',updateIpmFields);$('ipm-school').addEventListener('change',updateIpmFields);
