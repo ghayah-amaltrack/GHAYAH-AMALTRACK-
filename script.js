@@ -79,7 +79,7 @@ async function uploadImage(file, path) {
 }
 
 async function saveProfile(data){await setDoc(doc(db,'members',state.user.uid),{...data,uid:state.user.uid,email:state.user.email,updatedAt:serverTimestamp()},{merge:true});state.profile={...(state.profile||{}),...data}}
-async function checkUser(user){state.user=user;const token=await user.getIdTokenResult(true);state.admin=token.claims.admin===true;$('user-chip').textContent=user.email||'';$('admin-nav').classList.toggle('hidden',!state.admin);const snap=await getDoc(doc(db,'members',user.uid));if(snap.exists()){state.profile=snap.data();state.readPage=Number(state.profile.readPage||0);state.target=Number(state.profile.target||1);showView('app-view');showPage('home');loadHome();}else{showView('registration-view');} }
+async function checkUser(user){state.user=user;const token=await user.getIdTokenResult(true);state.admin=token.claims.admin===true;$('user-chip').textContent=user.email||'';$('admin-nav').classList.toggle('hidden',!state.admin);$('admin-preview-nav').classList.toggle('hidden',(user.email||'').toLowerCase()!=='massfayy107@gmail.com');const snap=await getDoc(doc(db,'members',user.uid));if(snap.exists()){state.profile=snap.data();state.readPage=Number(state.profile.readPage||0);state.target=Number(state.profile.target||1);showView('app-view');showPage('home');loadHome();}else{showView('registration-view');} }
 
 // Auth events
 if(!configured){showView('auth-view');showMessage('Konfigurasi Firebase belum diisi. Buka README.md untuk menghubungkan Authentication, Firestore, dan Storage.');}
