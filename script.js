@@ -100,8 +100,31 @@ else onAuthStateChanged(auth,async user=>{
 
 document.querySelectorAll('[data-auth]').forEach(b=>b.addEventListener('click',()=>switchAuth(b.dataset.auth)));
 document.querySelectorAll('[data-switch]').forEach(b=>b.addEventListener('click',()=>switchAuth(b.dataset.switch)));
-$('login-form').addEventListener('submit',async e=>{e.preventDefault();if(!configured)return;try{await signInWithEmailAndPassword(auth,$('login-email').value.trim(),$('login-password').value);showMessage('')}catch(err){showMessage(authError(err))}});
-$('register-form').addEventListener('submit',async e=>{e.preventDefault();if(!configured)return;try{await createUserWithEmailAndPassword(auth,$('register-email').value.trim(),$('register-password').value)}catch(err){showMessage(authError(err))}});
+$('login-form').addEventListener('submit', async e => {
+  e.preventDefault();
+
+  alert('TOMBOL LOGIN BERHASIL TERDETEKSI');
+
+  if (!configured) {
+    alert('Firebase belum dikonfigurasi!');
+    return;
+  }
+
+  try {
+    await signInWithEmailAndPassword(
+      auth,
+      $('login-email').value.trim(),
+      $('login-password').value
+    );
+
+    showMessage('');
+
+  } catch (err) {
+    showMessage(authError(err));
+    alert(err.code || err.message);
+  }
+});
+$('register-form').addEventListener('submit',async e=>{e.preventDefault();if(!configured)return;try{await createUserWith$('EmailAndPassword(auth,$('register-email').value.trim(),$('register-password').value)}catch(err){showMessage(authError(err))}});
 async function googleSignIn(){if(!configured)return;try{await signInWithPopup(auth,googleProvider)}catch(err){showMessage(authError(err))}}
 $('google-login').addEventListener('click',googleSignIn);$('google-register').addEventListener('click',googleSignIn);
 $('admin-login-form').addEventListener('submit',async e=>{e.preventDefault();if(!configured)return;try{const cred=await signInWithEmailAndPassword(auth,$('admin-email').value.trim(),$('admin-password').value);const token=await cred.user.getIdTokenResult(true);if(token.claims.admin!==true){await signOut(auth);showMessage('Akun ini tidak memiliki hak akses admin.')}else{state.admin=true;toast('Login admin berhasil')}}catch(err){showMessage(authError(err))}});
@@ -132,8 +155,8 @@ $('member-form').addEventListener('submit',async e=>{e.preventDefault();if(!stat
 
 const RAMADAN_START = '2027-02-08';
 
-function renderonsDailyVerse() {
-  const now = new Date('2027-02-08T12:00:00+07:00');
+function renderDailyVerse() {
+  const now = new Date ();
   $('today-date').textContent =
     new Intl.DateTimeFormat('id-ID', {
       weekday: 'long',
@@ -213,7 +236,7 @@ const verses = [
   },
 
   // HARI 2 — HADITS
-  {con
+  {
     ar: 'الصِّيَامُ جُنَّةٌ',
     id: '“Puasa adalah perisai.”',
     src: 'HR. Sahih al-Bukhari no. 1894 dan Sahih Muslim no. 1151'
@@ -222,8 +245,8 @@ const verses = [
   // HARI 3 — AL-QUR'AN
   {
     ar: 'شَهْرُ رَمَضَانَ الَّذِي أُنْزِلَ فِيهِ الْقُرْآنُ هُدًى لِلنَّاسِ وَبَيِّنَاتٍ مِنَ الْهُدَىٰ وَالْفُرْقَانِ فَمَنْ شَهِدَ مِنْكُمُ الشَّهْرَ فَلْيَصُمْهُ وَمَنْ كَانَ مَرِيضًا أَوْ عَلَىٰ سَفَرٍ فَعِدَّةٌ مِنْ أَيَّامٍ أُخَرَ يُرِيدُ اللَّهُ بِكُمُ الْيُسْرَ وَلَا يُرِيدُ بِكُمُ الْعُسْرَ وَلِتُكْمِلُوا الْعِدَّةَ وَلِتُكَبِّرُوا اللَّهَ عَلَىٰ مَا هَدَاكُمْ وَلَعَلَّكُمْ تَشْكُرُونَ',
-    id: '“Bulan Ramadan adalah (bulan) yang di dalamnya diturunkan Al-Qur’an sebagai petunjuk bagi manusia dan penjelasan-penjelasan mengenai petunjuk itu serta pembeda (antara yang benar dan yang batil). Karena itu, siapa di antara kamu hadir (di negeri tempat tinggalnya) pada bulan itu, maka berpuasalah. Siapa yang sakit atau dalam perjalanan (lalu tidak berpuasa), maka (wajib menggantinya) sebanyak hari yang ditinggalkannya itu pada hari-hari yang lain. Allah menghendaki kemudahan bagimu dan tidak menghendaki kesukaran. Hendaklah kamu mencukupkan bilangannya dan mengagungkan Allah atas petunjuk-Nya yang diberikan kepadamu agar kamu bersyukur.”',
-    src: 'QS. Al-Baqarah: 185'
+id: `“Bulan Ramadan adalah (bulan) yang di dalamnya diturunkan Al-Qur’an sebagai petunjuk bagi manusia dan penjelasan-penjelasan mengenai petunjuk itu serta pembeda (antara yang benar dan yang batil). Karena itu, siapa di antara kamu hadir (di negeri tempat tinggalnya) pada bulan itu, maka berpuasalah. Siapa yang sakit atau dalam perjalanan (lalu tidak berpuasa), maka (wajib menggantinya) sebanyak hari yang ditinggalkannya itu pada hari-hari yang lain.
+Allah menghendaki kemudahan bagimu dan tidak menghendaki kesukaran. Hendaklah kamu mencukupkan bilangannya dan mengagungkan Allah atas petunjuk-Nya yang diberikan kepadamu agar kamu bersyukur.”`,    src: 'QS. Al-Baqarah: 185'
   },
 
   // HARI 4 — HADITS
@@ -418,6 +441,18 @@ function loadHome(){
   loadPosts();
   tickClock();
   setInterval(tickClock,1000);
+}
+
+function tickClock() {
+  const el = $('live-clock');
+  if (!el) return;
+  el.textContent = new Intl.DateTimeFormat('id-ID', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+    timeZone: 'Asia/Jakarta'
+  }).format(new Date());
 }
 function renderReading(){$('amalan-content').innerHTML=[['1. Memperbanyak sedekah','Sedekah merupakan amalan yang utama.'],['2. Membaca Al-Qur’an','Membiasakan tilawah dan tadabbur Al-Qur’an.'],['3. Shalat Tarawih','Menjaga shalat malam di bulan Ramadan.'],['4. I’tikaf pada sepuluh hari terakhir','Menghidupkan malam-malam terakhir Ramadan.'],['5. Memperbanyak dzikir dan doa','Memperbanyak istighfar dan doa kebaikan.']].map(x=>`<article class="reading-item"><h3>${x[0]}</h3><p>${x[1]}</p></article>`).join('');$('dua-content').innerHTML=[['Doa berbuka puasa','ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ','Telah hilang rasa haus, urat-urat telah basah, dan pahala telah tetap, insyaallah.'],['Doa memohon kebaikan','رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً','Ya Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat.']].map(x=>`<article class="reading-item"><h3>${x[0]}</h3><p class="arabic">${x[1]}</p><p>${x[2]}</p></article>`).join('');$('program-content').innerHTML=['TARGET RAMADHAN — Menguatkan budaya tilawah dan saling mengingatkan kebaikan.','ONE DAY, ONE JUZ PROGRAM — Membiasakan membaca Al-Qur’an setiap hari.','RAMADHAN CHARITY — Berbagi kepada masyarakat yang membutuhkan.','SHARING RAMADHAN — Kajian dan kegiatan bersama.','MUSLIM YOUTH TALK — Diskusi keislaman dan kemasyarakatan.','MEMBER’S MISSION — Target kebaikan untuk setiap anggota.'].map((x,i)=>`<article class="reading-item"><h3>${i+1}. ${x.split(' — ')[0]}</h3><p>${x.split(' — ')[1]||''}</p></article>`).join('')}
 async function loadPrayers(){const box=$('prayer-list');let lat=-6.2,lon=106.8167,place='Jakarta (default)';try{if(navigator.geolocation){const pos=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{timeout:5000}));lat=pos.coords.latitude;lon=pos.coords.longitude;place='Lokasi perangkat'}}catch{}$('prayer-location').textContent=place;try{const date=new Date();const url=`https://api.aladhan.com/v1/timings/${date.getDate()}-${date.getMonth()+1}-${date.getFullYear()}?latitude=${lat}&longitude=${lon}&method=3`;const res=await fetch(url);const json=await res.json();if(json.code!==200)throw Error('API');const t=json.data.timings;const keys=[['SUBUH','Fajr'],['TERBIT','Sunrise'],['DZUHUR','Dhuhr'],['ASHAR','Asr'],['MAGHRIB','Maghrib'],["ISYA'",'Isha']];const current=new Date().toTimeString().slice(0,5);let active=-1;keys.forEach(([,k],i)=>{const tm=t[k].slice(0,5);if(current>=tm)active=i});box.innerHTML=keys.map(([name,key],i)=>`<div class="prayer-item ${i===active?'current':i<active?'past':''}"><span>${name}</span><span>${t[key].slice(0,5)}</span></div>`).join('')}catch{box.innerHTML='<p class="muted">Jadwal belum dapat dimuat. Periksa koneksi internet.</p>'}}
